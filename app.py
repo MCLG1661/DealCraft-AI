@@ -107,13 +107,13 @@ if saved:
     for key, label in [("service","Serviço"),("price","Preço"),("deadline","Prazo"),("discount","Desconto"),("payment","Pagamento"),("review","Revisão comercial")]:
         with st.container(border=True):
             st.text(f"{label} · {commercial[key+'_status']}")
-            st.text(str(commercial[key+'_message']))
+            st.write(str(commercial[key+'_message']))
     if status == APPROVED:
         st.header("04 · Resumo executivo")
         summary = build_executive_summary(opportunity, commercial)
         for key, label in [("client","Cliente"),("sector","Setor"),("problem","Problema"),("objective","Objetivo"),("service","Serviço"),("scope","Escopo"),("deadline","Prazo"),("gross_value","Investimento bruto"),("discount","Desconto"),("final_value","Investimento final"),("next_step","Próximo passo")]:
             st.caption(label)
-            st.text(str(summary[key]))
+            st.write(str(summary[key]))
         with st.expander("Resumo completo"):
             st.json(summary, expanded=False)
         st.header("05 · Aprovação e proposta")
