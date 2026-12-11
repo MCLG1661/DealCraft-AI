@@ -1,3 +1,5 @@
+
+from locale_ui import english as _english
 from pathlib import Path
 import re
 import sys
@@ -243,7 +245,7 @@ def add_page_number(paragraph):
     )
 
     run = paragraph.add_run(
-        "Página "
+        ('Page ' if _english() else "Página ")
     )
 
     run.font.size = Pt(8)
@@ -624,7 +626,7 @@ def add_cover(
     keep_together(title)
 
     title.add_run(
-        "Proposta Comercial"
+        ('Commercial Proposal' if _english() else "Proposta Comercial")
     )
 
     client = document.add_paragraph()
@@ -684,26 +686,26 @@ def add_cover(
         document,
         [
             (
-                "Proposta",
+                ('Proposal' if _english() else "Proposta"),
                 proposal_number
             ),
             (
-                "Data de emissão",
+                ('Date of issue' if _english() else "Data de emissão"),
                 issue_date
             ),
             (
-                "Consultor responsável",
+                ('Adviser responsible' if _english() else "Consultor responsável"),
                 consultant
             ),
             (
-                "Investimento",
+                ('Investment' if _english() else "Investimento"),
                 format_brl(
                     commercial["final_value"]
                 )
             ),
             (
-                "Validade",
-                "30 dias corridos"
+                ('Validity' if _english() else "Validade"),
+                ('30 days running' if _english() else "30 dias corridos")
             ),
         ]
     )
@@ -719,9 +721,9 @@ def add_cover(
     )
 
     run = note.add_run(
-        "Transforme oportunidades comerciais "
+        ('Turn business opportunities into structured, consistent and decision-ready proposals.' if _english() else "Transforme oportunidades comerciais "
         "em propostas estruturadas, consistentes "
-        "e prontas para decisão."
+        "e prontas para decisão.")
     )
 
     run.font.name = "Aptos"
@@ -746,12 +748,12 @@ def add_context_section(
     add_section_title(
         document,
         "01",
-        "Contexto e oportunidade"
+        ('Background and opportunity' if _english() else "Contexto e oportunidade")
     )
 
     add_subheading(
         document,
-        "Cenário atual"
+        ('Current scenario' if _english() else "Cenário atual")
     )
 
     for paragraph_text in clean_multiline(
@@ -765,7 +767,7 @@ def add_context_section(
 
     add_subheading(
         document,
-        "Principal problema"
+        ('Main problem' if _english() else "Principal problema")
     )
 
     for paragraph_text in clean_multiline(
@@ -779,7 +781,7 @@ def add_context_section(
 
     add_subheading(
         document,
-        "Objetivo do projeto"
+        ('Project objective' if _english() else "Objetivo do projeto")
     )
 
     for paragraph_text in clean_multiline(
@@ -793,7 +795,7 @@ def add_context_section(
 
     add_subheading(
         document,
-        "Impactos identificados"
+        ('Impacts identified' if _english() else "Impactos identificados")
     )
 
     add_bullets(
@@ -814,7 +816,7 @@ def add_solution_section(
     add_section_title(
         document,
         "02",
-        "Solução proposta"
+        ('Proposed solution' if _english() else "Solução proposta")
     )
 
     service = commercial["service"]
@@ -838,7 +840,7 @@ def add_solution_section(
 
     add_subheading(
         document,
-        "Objetivo da solução"
+        ('Purpose of the solution' if _english() else "Objetivo da solução")
     )
 
     for paragraph_text in clean_multiline(
@@ -859,7 +861,7 @@ def add_solution_section(
         if deliverables:
             add_subheading(
                 document,
-                "Entregáveis de referência"
+                ('Reference delivery' if _english() else "Entregáveis de referência")
             )
 
             for deliverable in deliverables:
@@ -887,12 +889,12 @@ def add_scope_section(
     add_section_title(
         document,
         "03",
-        "Escopo e entregáveis"
+        ('Scope and deliveryables' if _english() else "Escopo e entregáveis")
     )
 
     add_subheading(
         document,
-        "Escopo acordado"
+        ('Waken Scope' if _english() else "Escopo acordado")
     )
 
     add_bullets(
@@ -902,7 +904,7 @@ def add_scope_section(
 
     add_subheading(
         document,
-        "Premissas"
+        ('Premises' if _english() else "Premissas")
     )
 
     add_bullets(
@@ -912,7 +914,7 @@ def add_scope_section(
 
     add_subheading(
         document,
-        "Exclusões"
+        ('Exclusions' if _english() else "Exclusões")
     )
 
     add_bullets(
@@ -933,7 +935,7 @@ def add_timeline_section(
     add_section_title(
         document,
         "04",
-        "Cronograma"
+        ('Timetable' if _english() else "Cronograma")
     )
 
     service = commercial["service"]
@@ -942,15 +944,15 @@ def add_timeline_section(
         document,
         [
             (
-                "Prazo proposto",
+                ('Proposed deadline' if _english() else "Prazo proposto"),
                 opportunity.get("D3")
             ),
             (
-                "Prazo desejado pelo cliente",
+                ("Customer's desired time frame" if _english() else "Prazo desejado pelo cliente"),
                 opportunity.get("B6")
             ),
             (
-                "Urgência",
+                ('Urgency' if _english() else "Urgência"),
                 opportunity.get("B5")
             ),
         ]
@@ -968,14 +970,14 @@ def add_timeline_section(
         keep_together(paragraph)
 
         run = paragraph.add_run(
-            "Faixa de referência do catálogo: "
+            ('Catalogue reference range: ' if _english() else "Faixa de referência do catálogo: ")
         )
 
         run.bold = True
 
         paragraph.add_run(
-            f"{duration['minimum_days']} a "
-            f"{duration['maximum_days']} dias."
+            (f"{duration['minimum_days']} a {duration['maximum_days']} days." if _english() else f"{duration['minimum_days']} a "
+            f"{duration['maximum_days']} dias.")
         )
 
 
@@ -990,28 +992,28 @@ def add_investment_section(
     add_section_title(
         document,
         "05",
-        "Investimento"
+        ('Investment' if _english() else "Investimento")
     )
 
     rows = [
         (
-            "Investimento bruto",
+            ('Gross investment' if _english() else "Investimento bruto"),
             format_brl(
                 commercial["gross_value"]
             )
         ),
         (
-            "Desconto",
+            ('Discount' if _english() else "Desconto"),
             f"{commercial['discount_percent']}%"
         ),
         (
-            "Valor do desconto",
+            ('Discount value' if _english() else "Valor do desconto"),
             format_brl(
                 commercial["discount_value"]
             )
         ),
         (
-            "Investimento final",
+            ('Final investment' if _english() else "Investimento final"),
             format_brl(
                 commercial["final_value"]
             )
@@ -1027,7 +1029,7 @@ def add_investment_section(
 
     add_subheading(
         document,
-        "Condições de pagamento"
+        ('Payment conditions' if _english() else "Condições de pagamento")
     )
 
     table = document.add_table(
@@ -1118,13 +1120,13 @@ def add_investment_section(
     keep_together(paragraph)
 
     run = paragraph.add_run(
-        "Validade da proposta: "
+        ('Validity of the proposal: ' if _english() else "Validade da proposta: ")
     )
 
     run.bold = True
 
     paragraph.add_run(
-        "30 dias corridos."
+        ('30 days running.' if _english() else "30 dias corridos.")
     )
 
 
@@ -1139,24 +1141,24 @@ def add_next_steps_section(
     add_section_title(
         document,
         "06",
-        "Próximos passos"
+        ('Next steps' if _english() else "Próximos passos")
     )
 
     add_label_value(
         document,
-        "Próximo passo comercial",
+        ('Next commercial step' if _english() else "Próximo passo comercial"),
         opportunity.get("C5")
     )
 
     add_label_value(
         document,
-        "Data prevista",
+        ('Estimated date' if _english() else "Data prevista"),
         opportunity.get("C6")
     )
 
     add_label_value(
         document,
-        "Decisor",
+        ('Decider' if _english() else "Decisor"),
         opportunity.get("C1")
     )
 
@@ -1167,11 +1169,11 @@ def add_next_steps_section(
     keep_together(paragraph)
 
     run = paragraph.add_run(
-        "Após a aprovação comercial, "
+        ('After commercial approval, the parties may proceed to formalization and planning of the beginning of the project, respecting the conditions recorded in this proposal..' if _english() else "Após a aprovação comercial, "
         "as partes poderão avançar para "
         "formalização e planejamento do início "
         "do projeto, respeitando as condições "
-        "registradas nesta proposta."
+        "registradas nesta proposta.")
     )
 
     run.font.color.rgb = (
@@ -1210,7 +1212,7 @@ def add_next_steps_section(
     )
 
     run = closing_2.add_run(
-        "Data · AI · Growth · Automation"
+        ('Date · AI · Growth · Automation' if _english() else "Data · AI · Growth · Automation")
     )
 
     run.font.size = Pt(9)
