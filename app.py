@@ -1,6 +1,7 @@
 from io import BytesIO
 import logging
 from html import escape
+from urllib.parse import quote
 from pathlib import Path
 
 import streamlit as st
@@ -200,3 +201,21 @@ if saved:
         st.info("Geração de proposta não autorizada. Resolva as pendências e analise novamente.")
 
 render_navigation(saved)
+
+with st.sidebar:
+    st.markdown("---")
+    with st.expander("Reportar problema ou sugestão"):
+        st.caption("Envie seu relato à equipe Prime Performance. Não inclua dados de clientes, briefings ou informações confidenciais.")
+        category = st.selectbox("Categoria", ["Erro funcional", "Navegação", "Responsividade", "Desempenho", "Visualização", "Sugestão", "Outro"], key="feedback_category")
+        stage = st.selectbox("Etapa", ["Briefing", "Readiness", "Validação comercial", "Proposta", "Geral"], key="feedback_stage")
+        device = st.selectbox("Dispositivo", ["Desktop", "Tablet", "Smartphone", "Não informado"], key="feedback_device")
+        description = st.text_area("Descrição", max_chars=1500, key="feedback_description")
+        contact = st.text_input("E-mail para retorno (opcional)", max_chars=254, key="feedback_contact")
+        consent = st.checkbox("Autorizo o uso deste relato para suporte e melhoria do produto.", key="feedback_consent")
+        if description.strip() and consent:
+            body = f"Produto: DealCraft AI\nCategoria: {category}\nEtapa: {stage}\nDispositivo: {device}\nDescrição: {description.strip()}\nContato: {contact.strip() or 'Não informado'}"
+            url = "mailto:contato@primeperformancedigital.com.br?subject=" + quote("[DealCraft AI] Feedback") + "&body=" + quote(body)
+            st.link_button("Abrir e-mail para enviar", url, use_container_width=True)
+            st.caption("O envio será concluído no seu aplicativo de e-mail. O DealCraft não armazena este relato.")
+        else:
+            st.caption("Preencha a descrição e autorize o uso do relato para habilitar o envio.")
