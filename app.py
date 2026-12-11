@@ -25,6 +25,15 @@ st.markdown("""
 [data-testid="stSidebar"] {background:#101d35;border-right:1px solid #263c59}
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],[data-testid="stSidebar"] h3 {color:#e2e8f0}
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] {color:#a9bed7}
+[data-testid="stSidebar"] a {color:#b9dcff!important;text-decoration:none!important;display:block;padding:8px 10px;border-radius:8px;background:#ffffff0d}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {color:#c1d1e5!important}
+.dc-step.active {border:2px solid #2563eb;background:#eff6ff}
+.dc-step.done .dc-num {background:#dcfce7;color:#166534}
+.dc-detail {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.dc-field {background:white;border:1px solid #dbe4ef;border-radius:12px;padding:16px;overflow-wrap:anywhere}
+.dc-field small {display:block;color:#64748b;font-weight:650;margin-bottom:6px}
+.dc-field strong {color:#14213d;font-size:15px}
+@media(max-width:640px){.dc-detail{grid-template-columns:1fr}}
 .dc-hero {background:linear-gradient(115deg,#101d35,#193c70 72%,#12647a);color:white;border-radius:20px;padding:32px 36px;margin-bottom:12px;box-shadow:0 12px 30px #14213d18}
 .dc-hero h1 {color:white;font-size:clamp(1.8rem,3vw,2.8rem);margin:8px 0;padding:0;letter-spacing:-.045em}
 .dc-hero p {color:#d6e5f7;margin:8px 0 0;max-width:760px}
@@ -49,35 +58,38 @@ st.markdown("""
 @media(max-width:640px){[data-testid="stHorizontalBlock"]{flex-wrap:wrap}[data-testid="stHorizontalBlock"]>div{flex:1 1 100%!important;width:100%!important}.dc-hero{padding:20px}.dc-step{padding:12px}}
 </style>
 """, unsafe_allow_html=True)
-with st.sidebar:
-    st.image(str(BASE / "DOCS/assets/dealcraft-ai-icon.png"), width=64)
-    st.markdown("### DealCraft AI")
-    st.caption("COMMERCIAL INTELLIGENCE")
-    st.markdown("---")
-    st.markdown("**WORKSPACE COMERCIAL**")
-    st.markdown("[01 · Briefing](#briefing-comercial)")
-    current = st.session_state.get("result")
-    if current and current[0] == st.session_state.get("briefing"):
-        st.markdown("[02 · Readiness](#opportunity-readiness)")
-        st.markdown("[03 · Validação](#validacao-comercial)")
-        if current[1][-1] == APPROVED:
-            st.markdown("[04 · Proposta](#05-aprovacao-e-proposta)")
-    else:
-        st.caption("02 · Readiness — após análise")
-        st.caption("03 · Validação — após análise")
-    if not current or current[0] != st.session_state.get("briefing") or current[1][-1] != APPROVED:
-        st.caption("04 · Proposta — após validação")
-    st.markdown("---")
-    st.caption("NEXORA CONSULTING · Ambiente demonstrativo. Utilize dados fictícios.")
-st.markdown("""
-<div class="dc-hero"><div class="dc-kicker">DEALCRAFT AI / COMMERCIAL INTELLIGENCE</div><h1>Da oportunidade à proposta.</h1><p>Qualifique oportunidades, identifique lacunas e valide condições comerciais antes de aprovar uma proposta.</p></div>
-<div class="dc-flow">
-<div class="dc-step"><span class="dc-num">01</span><b>Briefing</b><small>Contexto e necessidade</small></div>
-<div class="dc-step"><span class="dc-num">02</span><b>Readiness</b><small>Completude e lacunas</small></div>
-<div class="dc-step"><span class="dc-num">03</span><b>Validação</b><small>Condições comerciais</small></div>
-<div class="dc-step"><span class="dc-num">04</span><b>Proposta</b><small>Aprovação humana</small></div>
-</div>
-""",unsafe_allow_html=True)
+sidebar_slot = st.sidebar.empty()
+hero_slot = st.empty()
+
+def render_navigation(saved):
+    with sidebar_slot.container():
+        st.image(str(BASE / "DOCS/assets/dealcraft-ai-icon.png"), width=64)
+        st.markdown("### DealCraft AI")
+        st.caption("COMMERCIAL INTELLIGENCE")
+        st.markdown("---")
+        st.markdown("**WORKSPACE COMERCIAL**")
+        st.markdown("[01 · Briefing](#briefing-comercial)")
+        current = st.session_state.get("result")
+        if current and current[0] == st.session_state.get("briefing"):
+            st.markdown("[02 · Readiness](#opportunity-readiness)")
+            st.markdown("[03 · Validação](#validacao-comercial)")
+            if current[1][-1] == APPROVED:
+                st.markdown("[04 · Proposta](#05-aprovacao-e-proposta)")
+        else:
+            st.caption("02 · Readiness — após análise")
+            st.caption("03 · Validação — após análise")
+        if not current or current[0] != st.session_state.get("briefing") or current[1][-1] != APPROVED:
+            st.caption("04 · Proposta — após validação")
+        st.markdown("---")
+        st.caption("NEXORA CONSULTING · Ambiente demonstrativo. Utilize dados fictícios.")
+    phase = 1
+    if saved:
+        phase = 4 if saved[1][-1] == APPROVED else 3
+        if st.session_state.get("document"):
+            phase = 5
+    steps = [("Briefing","Contexto e necessidade"),("Readiness","Completude e lacunas"),("Validação","Condições comerciais"),("Proposta","Aprovação humana")]
+    cards = "".join(f'<div class="dc-step {"done" if i < phase else "active" if i == phase else ""}"><span class="dc-num">{i:02d}</span><b>{title}</b><small>{detail}</small></div>' for i,(title,detail) in enumerate(steps,1))
+    hero_slot.markdown('<div class="dc-hero"><div class="dc-kicker">DEALCRAFT AI / COMMERCIAL INTELLIGENCE</div><h1>Da oportunidade à proposta.</h1><p>Qualifique oportunidades, identifique lacunas e valide condições comerciais antes de aprovar uma proposta.</p></div><div class="dc-flow">'+cards+'</div>',unsafe_allow_html=True)
 
 def analyze(text):
     opportunity = extract_opportunity(text)
@@ -160,9 +172,14 @@ if saved:
     if status == APPROVED:
         st.header("04 · Resumo executivo")
         summary = build_executive_summary(opportunity, commercial)
-        for key, label in [("client","Cliente"),("sector","Setor"),("problem","Problema"),("objective","Objetivo"),("service","Serviço"),("scope","Escopo"),("deadline","Prazo"),("gross_value","Investimento bruto"),("discount","Desconto"),("final_value","Investimento final"),("next_step","Próximo passo")]:
-            st.caption(label)
-            st.write(str(summary[key]))
+        st.markdown(f'<div class="dc-panel"><div class="dc-kicker" style="color:#2563eb">OPORTUNIDADE QUALIFICADA</div><h3>{escape(str(summary["client"]))}</h3><p>{escape(str(summary["sector"]))} · {escape(str(summary["service"]))}</p></div>',unsafe_allow_html=True)
+        v1,v2,v3 = st.columns(3)
+        v1.metric("Investimento bruto",str(summary["gross_value"]))
+        v2.metric("Desconto",str(summary["discount"]))
+        v3.metric("Investimento final",str(summary["final_value"]))
+        fields = [("problem","Problema"),("objective","Objetivo"),("scope","Escopo"),("deadline","Prazo"),("next_step","Próximo passo")]
+        details = "".join(f'<div class="dc-field"><small>{label}</small><strong>{escape(str(summary[key]))}</strong></div>' for key,label in fields)
+        st.markdown('<div class="dc-detail">'+details+'</div>',unsafe_allow_html=True)
         with st.expander("Resumo completo"):
             st.json(summary, expanded=False)
         st.header("Aprovação e proposta", anchor="05-aprovacao-e-proposta")
@@ -181,3 +198,5 @@ if saved:
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", use_container_width=True)
     else:
         st.info("Geração de proposta não autorizada. Resolva as pendências e analise novamente.")
+
+render_navigation(saved)
