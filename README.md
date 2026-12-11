@@ -4,6 +4,9 @@
 
 # DealCraft AI
 
+**Live demo:** [DealCraft AI](https://dealcraft-intelligence.streamlit.app/)
+
+
 > Transforme oportunidades comerciais em propostas estruturadas, consistentes e prontas para decisão.
 
 **DealCraft AI** é um sistema de apoio à estruturação de oportunidades comerciais B2B e à geração controlada de propostas comerciais.
