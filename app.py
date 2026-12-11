@@ -203,9 +203,6 @@ if saved:
 
 render_navigation(saved)
 
-st.sidebar.markdown("---")
-st.sidebar.markdown("[Reportar problema ou sugestão](#feedback-dealcraft)")
-
 st.markdown('<div id="feedback-dealcraft"></div>', unsafe_allow_html=True)
 with st.container(border=True):
     st.markdown('<div class="dc-feedback"><div class="dc-kicker" style="color:#2563eb">FEEDBACK &amp; SUPPORT</div><h3>Ajude-nos a evoluir o DealCraft AI</h3><p>Encontrou algum problema ou tem uma sugestão? Sua experiência contribui para o aprimoramento contínuo da plataforma.</p></div>', unsafe_allow_html=True)
