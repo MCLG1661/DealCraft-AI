@@ -1,0 +1,35 @@
+name: UI smoke
+on:
+  push:
+    branches: [feature/dealcraft-responsive-ui, main]
+  pull_request:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: |
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          from pathlib import Path
+          for name, eligible in [('briefing-completo.txt', True), ('briefing-incompleto.txt', False)]:
+              app = AppTest.from_file('app.py', default_timeout=30).run()
+              assert not app.exception
+              app.text_area[0].set_value((Path('examples') / name).read_text(encoding='utf-8-sig'))
+              next(b for b in app.button if b.label == 'Analisar oportunidade').click().run()
+              assert not app.exception
+              assert not app.error
+              approval = [b for b in app.button if b.label == 'APROVAR e gerar proposta']
+              assert bool(approval) == eligible, name
+              if eligible:
+                  approval[0].click().run()
+                  assert not app.exception
+                  assert not app.error
+                  assert app.session_state['document'][1][:2] == b'PK', 'DOCX bytes missing'
+                  assert any('Proposta gerada' in s.value for s in app.success), 'Generation confirmation missing'
+              print(name, 'OK')
+          PY

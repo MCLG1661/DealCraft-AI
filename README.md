@@ -876,3 +876,7 @@ Negative E2E Test         ✅
 **DealCraft AI**
 
 *Transforme oportunidades comerciais em propostas estruturadas, consistentes e prontas para decisão.*
+
+## Interface web / Web interface
+
+Execute `python -m pip install -r requirements.txt` e `python -m streamlit run app.py` na raiz do repositório. A interface reutiliza o validador e o gerador documental existentes, com exemplos de briefing, indicadores de completude e aprovação explícita antes do download. Ambiente demonstrativo: utilize dados fictícios. O layout foi projetado para telas estreitas; a homologação visual depende da execução no navegador.
