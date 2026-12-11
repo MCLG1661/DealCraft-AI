@@ -52,7 +52,7 @@ def document_bytes(opportunity, commercial):
     proposal.add_cover(document, opportunity, commercial)
     proposal.add_context_section(document, opportunity)
     proposal.add_solution_section(document, opportunity, commercial)
-    proposal.add_scope_section(document, opportunity, commercial)
+    proposal.add_scope_section(document, opportunity)
     proposal.add_timeline_section(document, opportunity, commercial)
     proposal.add_investment_section(document, commercial)
     proposal.add_next_steps_section(document, opportunity)
