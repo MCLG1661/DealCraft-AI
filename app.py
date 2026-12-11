@@ -1,4 +1,5 @@
 from io import BytesIO
+import logging
 from pathlib import Path
 
 import streamlit as st
@@ -122,6 +123,7 @@ if saved:
             try:
                 st.session_state["document"] = (briefing, document_bytes(opportunity, commercial), proposal.build_filename(opportunity))
             except Exception:
+                logging.exception("Proposal generation failed")
                 st.session_state.pop("document", None)
                 st.error("Não foi possível gerar a proposta.")
         generated = st.session_state.get("document")
