@@ -52,6 +52,7 @@ st.markdown("""
 [data-testid="stMarkdownContainer"] {overflow-wrap:anywhere}
 [data-testid="stHorizontalBlock"] > div {min-width:0}
 .dc-panel {background:white;border:1px solid #dbe4ef;border-radius:16px;padding:20px;margin:0 0 12px}
+.dc-feedback {border-left:4px solid #2563eb;padding:12px 18px;background:#eff6ff;border-radius:12px;margin-bottom:12px}.dc-feedback h3{color:#14213d;margin:6px 0}.dc-feedback p{color:#475569;margin:4px 0;font-size:14px}
 .dc-panel p {font-size:14px;color:#475569;margin:8px 0}
 .dc-rule {display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:700}
 .dc-tag {font-size:11px;color:#2459c5;background:#eaf1ff;padding:5px 9px;border-radius:20px;overflow-wrap:anywhere}
@@ -202,9 +203,13 @@ if saved:
 
 render_navigation(saved)
 
-with st.sidebar:
-    st.markdown("---")
-    with st.expander("Reportar problema ou sugestão"):
+st.sidebar.markdown("---")
+st.sidebar.markdown("[Reportar problema ou sugestão](#feedback-dealcraft)")
+
+st.markdown('<div id="feedback-dealcraft"></div>', unsafe_allow_html=True)
+with st.container(border=True):
+    st.markdown('<div class="dc-feedback"><div class="dc-kicker" style="color:#2563eb">FEEDBACK &amp; SUPPORT</div><h3>Ajude-nos a evoluir o DealCraft AI</h3><p>Encontrou algum problema ou tem uma sugestão? Sua experiência contribui para o aprimoramento contínuo da plataforma.</p></div>', unsafe_allow_html=True)
+    with st.expander("Enviar feedback"):
         st.caption("Envie seu relato à equipe Prime Performance. Não inclua dados de clientes, briefings ou informações confidenciais.")
         category = st.selectbox("Categoria", ["Erro funcional", "Navegação", "Responsividade", "Desempenho", "Visualização", "Sugestão", "Outro"], key="feedback_category")
         stage = st.selectbox("Etapa", ["Briefing", "Readiness", "Validação comercial", "Proposta", "Geral"], key="feedback_stage")
