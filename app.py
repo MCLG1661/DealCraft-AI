@@ -1,5 +1,5 @@
 
-from locale_ui import english as _english
+from locale_ui import english as _english, catalog_text
 from io import BytesIO
 import logging
 from html import escape
@@ -35,7 +35,18 @@ def display_label(value, english=_english()):
         "BAIXA COMPLETUDE": "LOW COMPLETENESS", "COMPLETUDE PARCIAL": "PARTIALLY COMPLETE",
         "BOA COMPLETUDE": "MOSTLY COMPLETE", "COMPLETUDE TOTAL": "COMPLETE",
         "REQUER INFORMAÇÕES": "MORE INFORMATION REQUIRED", "BLOQUEADO": "BLOCKED",
-        APPROVED: "READY FOR HUMAN APPROVAL",
+        "BLOQUEIO": "BLOCKED", "ALERTA": "WARNING", "SIM": "YES", "NÃO": "NO",
+        "PENDENTE": "PENDING", "REQUER VALIDAÇÃO HUMANA": "HUMAN REVIEW REQUIRED",
+        "Cliente": "Client", "Problema": "Problem", "Objetivo": "Objective", "Impacto": "Impact",
+        "Decisor": "Decision maker", "Orçamento": "Budget", "Prazo": "Deadline", "Solução": "Solution",
+        "Razão social": "Legal name", "Setor": "Sector", "Contato principal": "Primary contact",
+        "Cargo": "Job title", "E-mail": "Email", "Cenário atual": "Current situation",
+        "Principal problema/dor": "Main problem", "Objetivo do projeto": "Project objective",
+        "Urgência": "Urgency", "Serviço(s) recomendado(s)": "Recommended services",
+        "Escopo": "Scope", "Investimento por serviço": "Investment per service",
+        "Número da proposta": "Proposal number", "Consultor responsável": "Lead consultant",
+        "E-mail do consultor": "Consultant email", "Data de emissão": "Issue date",
+        APPROVED: "APPROVED FOR EXECUTIVE SUMMARY",
     }
     return labels.get(value, value) if english else value
 
@@ -84,13 +95,39 @@ st.markdown("""
 sidebar_slot = st.sidebar.empty()
 hero_slot = st.empty()
 
+def rule_message(key, message):
+    if not _english():
+        return message
+    if key == "service":
+        return "Service not found in the catalog." if message == "Serviço não encontrado no catálogo." else message
+    translations = {
+        "Investimento não informado ou inválido.": "Investment missing or invalid.",
+        "Prazo não informado ou inválido.": "Deadline missing or invalid.",
+        "Desconto informado em formato não reconhecido.": "Unrecognized discount format.",
+        "Sem desconto aplicado.": "No discount applied.",
+        "Desconto não permitido para uma proposta com apenas um serviço.": "Single-service proposals do not qualify for a discount.",
+        "Parcelas 30% / 40% / 30% fecham exatamente o valor final.": "The 30% / 40% / 30% installments match the final amount.",
+        "A soma das parcelas não corresponde ao valor final.": "The installments do not match the final amount.",
+        "Valor final igual ou superior a ": "Final amount at or above ",
+        "Valor final abaixo de ": "Final amount below ",
+        "Desconto de ": "Discount of ", "abaixo da faixa autorizada": "below the authorized range",
+        "acima do limite autorizado": "above the authorized limit", "dentro da política": "within policy",
+        "fora da faixa de ": "outside the range of ", "dentro da faixa de ": "within the range of ",
+        "dentro da faixa ": "within the range of ", "abaixo da faixa ": "below the range of ",
+        "acima da faixa ": "above the range of ", " dias": " days", " a ": " to ",
+    }
+    for pt, en in translations.items():
+        message = message.replace(pt, en)
+    return message
+
+
 def render_navigation(saved):
     with sidebar_slot.container():
         st.image(str(BASE / "DOCS/assets/dealcraft-ai-icon.png"), width=64)
         st.markdown("### DealCraft AI")
-        st.caption(('COMMERCIAL INTELIGENCE' if _english() else "COMMERCIAL INTELLIGENCE"))
+        st.caption(('COMMERCIAL INTELLIGENCE' if _english() else "COMMERCIAL INTELLIGENCE"))
         st.markdown("---")
-        st.markdown(('**TRADE WORKSPACE**' if _english() else "**WORKSPACE COMERCIAL**"))
+        st.markdown(('**COMMERCIAL WORKSPACE**' if _english() else "**WORKSPACE COMERCIAL**"))
         st.markdown("[01 · Briefing](#briefing-comercial)")
         current = st.session_state.get("result")
         if current and current[0] == st.session_state.get("briefing"):
@@ -112,7 +149,7 @@ def render_navigation(saved):
             phase = 5
     steps = [("Briefing",('Background and need' if _english() else "Contexto e necessidade")),("Readiness",('Completeness and gaps' if _english() else "Completude e lacunas")),(('Validation' if _english() else "Validação"),('Commercial conditions' if _english() else "Condições comerciais")),(('Proposal' if _english() else "Proposta"),('Human approval' if _english() else "Aprovação humana"))]
     cards = "".join(f'<div class="dc-step {"done" if i < phase else "active" if i == phase else ""}"><span class="dc-num">{i:02d}</span><b>{title}</b><small>{detail}</small></div>' for i,(title,detail) in enumerate(steps,1))
-    hero_slot.markdown(('<div class="dc-hero"><div class="dc-kicker">DELCRAFT AI / MARKETING INTELIGENCE</div><h1>From opportunity to proposal.</h1><p>Qualify opportunities, identify gaps and validate commercial conditions before approving a proposal.</p></div><div class="dc-flow">' if _english() else '<div class="dc-hero"><div class="dc-kicker">DEALCRAFT AI / COMMERCIAL INTELLIGENCE</div><h1>Da oportunidade à proposta.</h1><p>Qualifique oportunidades, identifique lacunas e valide condições comerciais antes de aprovar uma proposta.</p></div><div class="dc-flow">')+cards+'</div>',unsafe_allow_html=True)
+    hero_slot.markdown(('<div class="dc-hero"><div class="dc-kicker">DEALCRAFT AI / COMMERCIAL INTELLIGENCE</div><h1>From opportunity to proposal.</h1><p>Qualify opportunities, identify gaps and validate commercial conditions before approving a proposal.</p></div><div class="dc-flow">' if _english() else '<div class="dc-hero"><div class="dc-kicker">DEALCRAFT AI / COMMERCIAL INTELLIGENCE</div><h1>Da oportunidade à proposta.</h1><p>Qualifique oportunidades, identifique lacunas e valide condições comerciais antes de aprovar uma proposta.</p></div><div class="dc-flow">')+cards+'</div>',unsafe_allow_html=True)
 
 def analyze(text):
     opportunity = extract_opportunity(text)
@@ -140,7 +177,7 @@ st.header(('Commercial briefing' if _english() else "Briefing comercial"), ancho
 st.caption(('Use an example to explore the flow or paste your structured briefing. Do not enter real data.' if _english() else "Use um exemplo para explorar o fluxo ou cole seu briefing estruturado. Não insira dados reais."))
 editor, guide = st.columns([2, 1], gap="large")
 with guide:
-    st.markdown(('\n<div class="dc-panel"><div class="dc-kicker" style="color:#2563eb">QUALITY GUIDE</div><h3>What will be analyzed</h3><p><b>Background</b> · Client, problem and objective</p><p><b>Viability</b> · Impact, budget and deadline</p><p><b>Decision</b> · Decider and solution</p><hr><p>The index measures the completeness of information, not the probability of sale.</p><p>The proposal requires human approval.</p></div>\n' if _english() else """
+    st.markdown(('\n<div class="dc-panel"><div class="dc-kicker" style="color:#2563eb">QUALIFICATION GUIDE</div><h3>What will be analyzed</h3><p><b>Background</b> · Client, problem and objective</p><p><b>Viability</b> · Impact, budget and deadline</p><p><b>Decision</b> · Decision maker and solution</p><hr><p>The index measures the completeness of information, not the probability of sale.</p><p>The proposal requires human approval.</p></div>\n' if _english() else """
 <div class="dc-panel"><div class="dc-kicker" style="color:#2563eb">GUIA DE QUALIFICAÇÃO</div><h3>O que será analisado</h3><p><b>Contexto</b> · Cliente, problema e objetivo</p><p><b>Viabilidade</b> · Impacto, orçamento e prazo</p><p><b>Decisão</b> · Decisor e solução</p><hr><p>O índice mede a completude das informações, não a probabilidade de venda.</p><p>A proposta exige aprovação humana.</p></div>
 """), unsafe_allow_html=True)
 with editor:
@@ -156,7 +193,7 @@ with editor:
         st.session_state.pop("result", None)
         st.session_state.pop("document", None)
         if not briefing.strip():
-            st.warning(('Report a briefing.' if _english() else "Informe um briefing."))
+            st.warning(('Enter a briefing.' if _english() else "Informe um briefing."))
         else:
             try:
                 st.session_state["result"] = (briefing, analyze(briefing))
@@ -166,7 +203,7 @@ saved = st.session_state.get("result")
 if saved and saved[0] != briefing:
     st.session_state.pop("result", None)
     st.session_state.pop("document", None)
-    st.info(('Briefing changed. Run a new scan.' if _english() else "Briefing alterado. Execute uma nova análise."))
+    st.info(('Briefing changed. Run the analysis again.' if _english() else "Briefing alterado. Execute uma nova análise."))
     saved = None
 
 if saved:
@@ -184,17 +221,24 @@ if saved:
         st.warning(display_label(status))
     with st.expander(('Dimensions and gaps' if _english() else "Dimensões e lacunas"), expanded=bool(missing)):
         for name, present in dimensions.items():
-            st.write(f"{'✓' if present else '—'} {name}")
+            st.write(f"{'✓' if present else '—'} {display_label(name)}")
         for item in missing:
-            st.write(f"{item['field']} — {item['description']}")
+            st.write(f"{item['field']} — {display_label(item['description'])}")
     st.header(('Commercial validation' if _english() else "Validação comercial"), anchor="validacao-comercial")
     rules = [("service",('Service' if _english() else "Serviço")),("price",('Price' if _english() else "Preço")),("deadline",('Deadline' if _english() else "Prazo")),("discount",('Discount' if _english() else "Desconto")),("payment",('Payment' if _english() else "Pagamento")),("review",('Commercial Review' if _english() else "Revisão comercial"))]
     for offset in range(0, len(rules), 2):
         for col, (key, label) in zip(st.columns(2), rules[offset:offset+2]):
-            col.markdown(f'<div class="dc-panel"><div class="dc-rule">{escape(label)}<span class="dc-tag">{escape(str(commercial[key+"_status"]))}</span></div><p>{escape(str(commercial[key+"_message"]))}</p></div>', unsafe_allow_html=True)
+            col.markdown(f'<div class="dc-panel"><div class="dc-rule">{escape(label)}<span class="dc-tag">{escape(display_label(str(commercial[key+"_status"])))}</span></div><p>{escape(rule_message(key, str(commercial[key+"_message"])))}</p></div>', unsafe_allow_html=True)
     if status == APPROVED:
         st.header(('04 · Executive summary' if _english() else "04 · Resumo executivo"))
         summary = build_executive_summary(opportunity, commercial)
+        if _english():
+            # Localize the display copy only. Keep proposal inputs and identifiers intact.
+            summary = {k: ("NOT PROVIDED" if v == "NÃO INFORMADO" else v) for k, v in summary.items()}
+            summary["commercial_review"] = display_label(summary["commercial_review"])
+            summary["installments"] = [
+                {**item, "event": catalog_text(item["event"])} for item in summary["installments"]
+            ]
         st.markdown((f"""<div class="dc-panel"><div class="dc-kicker" style="color:#2563eb">QUALIFIED OPPORTUNITY</div><h3>{escape(str(summary['client']))}</h3><p>{escape(str(summary['sector']))} · {escape(str(summary['service']))}</p></div>""" if _english() else f'<div class="dc-panel"><div class="dc-kicker" style="color:#2563eb">OPORTUNIDADE QUALIFICADA</div><h3>{escape(str(summary["client"]))}</h3><p>{escape(str(summary["sector"]))} · {escape(str(summary["service"]))}</p></div>'),unsafe_allow_html=True)
         v1,v2,v3 = st.columns(3)
         v1.metric(('Gross investment' if _english() else "Investimento bruto"),str(summary["gross_value"]))
@@ -210,30 +254,33 @@ if saved:
         if st.button(('APPROVE and generate proposal' if _english() else "APROVAR e gerar proposta"), type="primary", use_container_width=True):
             try:
                 st.session_state["document"] = (briefing, document_bytes(opportunity, commercial), proposal.build_filename(opportunity))
+                st.session_state["document_language"] = st.session_state["cc_language"]
             except Exception:
                 logging.exception("Proposal generation failed")
                 st.session_state.pop("document", None)
                 st.error(('Could not generate proposal.' if _english() else "Não foi possível gerar a proposta."))
         generated = st.session_state.get("document")
-        if generated and generated[0] == briefing:
+        if generated and generated[0] == briefing and st.session_state.get("document_language", "PT") != st.session_state["cc_language"]:
+            st.info("Approve again to generate the proposal in English." if _english() else "Aprove novamente para gerar a proposta em português.")
+        elif generated and generated[0] == briefing:
             st.success(('Proposal generated after human approval.' if _english() else "Proposta gerada após aprovação humana."))
             st.download_button(('Download DOCX Proposal' if _english() else "Baixar proposta DOCX"), generated[1], file_name=generated[2],
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", use_container_width=True)
     else:
-        st.info(('Unauthorized proposal generation. Solve to-dos and re-analyze.' if _english() else "Geração de proposta não autorizada. Resolva as pendências e analise novamente."))
+        st.info(('Proposal generation is unavailable. Resolve outstanding issues and run the analysis again.' if _english() else "Geração de proposta não autorizada. Resolva as pendências e analise novamente."))
 
 render_navigation(saved)
 
 st.markdown('<div id="feedback-dealcraft"></div>', unsafe_allow_html=True)
 with st.container(border=True):
-    st.markdown(('<div class="dc-feedback"><div class="dc-kicker" style="color:#2563eb">FEEDBACK &amp; SUPPORT</div><h3>Help us evolve DealCraft AI</h3><p>Have you found a problem or have you a suggestion? Does your experience contribute to the continuous improvement of the platform.</p></div>' if _english() else '<div class="dc-feedback"><div class="dc-kicker" style="color:#2563eb">FEEDBACK &amp; SUPPORT</div><h3>Ajude-nos a evoluir o DealCraft AI</h3><p>Encontrou algum problema ou tem uma sugestão? Sua experiência contribui para o aprimoramento contínuo da plataforma.</p></div>'), unsafe_allow_html=True)
+    st.markdown(('<div class="dc-feedback"><div class="dc-kicker" style="color:#2563eb">FEEDBACK &amp; SUPPORT</div><h3>Help us improve DealCraft AI</h3><p>Found a problem or have a suggestion? Your feedback helps us improve the platform.</p></div>' if _english() else '<div class="dc-feedback"><div class="dc-kicker" style="color:#2563eb">FEEDBACK &amp; SUPPORT</div><h3>Ajude-nos a evoluir o DealCraft AI</h3><p>Encontrou algum problema ou tem uma sugestão? Sua experiência contribui para o aprimoramento contínuo da plataforma.</p></div>'), unsafe_allow_html=True)
     with st.expander(('Send feedback' if _english() else "Enviar feedback")):
         st.caption(('Send your report to the Prime Performance team. Do not include customer data, briefings or confidential information.' if _english() else "Envie seu relato à equipe Prime Performance. Não inclua dados de clientes, briefings ou informações confidenciais."))
         category = st.selectbox(('Category' if _english() else "Categoria"), ["Erro funcional", "Navegação", "Responsividade", "Desempenho", "Visualização", "Sugestão", "Outro"], format_func=display_label, key="feedback_category")
         stage = st.selectbox(('Step' if _english() else "Etapa"), ["Briefing", "Readiness", "Validação comercial", "Proposta", "Geral"], format_func=display_label, key="feedback_stage")
         device = st.selectbox(('Device' if _english() else "Dispositivo"), ["Desktop", "Tablet", "Smartphone", "Não informado"], format_func=display_label, key="feedback_device")
         description = st.text_area(('Description' if _english() else "Descrição"), max_chars=1500, key="feedback_description")
-        contact = st.text_input(('Email for return (optional)' if _english() else "E-mail para retorno (opcional)"), max_chars=254, key="feedback_contact")
+        contact = st.text_input(('Reply email (optional)' if _english() else "E-mail para retorno (opcional)"), max_chars=254, key="feedback_contact")
         consent = st.checkbox(('I authorize the use of this report for product support and improvement.' if _english() else "Autorizo o uso deste relato para suporte e melhoria do produto."), key="feedback_consent")
         if description.strip() and consent:
             body = f"Produto: DealCraft AI\nCategoria: {category}\nEtapa: {stage}\nDispositivo: {device}\nDescrição: {description.strip()}\nContato: {contact.strip() or 'Não informado'}"
@@ -241,6 +288,6 @@ with st.container(border=True):
                 body = f"Product: DealCraft AI\nCategory: {display_label(category)}\nStage: {display_label(stage)}\nDevice: {display_label(device)}\nDescription: {description.strip()}\nContact: {contact.strip() or 'Not provided'}"
             url = "mailto:contato@primeperformancedigital.com.br?subject=" + quote("[DealCraft AI] Feedback") + "&body=" + quote(body)
             st.link_button(('Open Email to Send' if _english() else "Abrir e-mail para enviar"), url, use_container_width=True)
-            st.caption(('Upload will be completed in your email application. DealCraft does not store this report.' if _english() else "O envio será concluído no seu aplicativo de e-mail. O DealCraft não armazena este relato."))
+            st.caption(('Finish sending in your email app. DealCraft does not store this report.' if _english() else "O envio será concluído no seu aplicativo de e-mail. O DealCraft não armazena este relato."))
         else:
-            st.caption(('Fill out the description and authorize the use of the report to enable the upload.' if _english() else "Preencha a descrição e autorize o uso do relato para habilitar o envio."))
+            st.caption(('Fill out the description and authorize the use of the report to enable sending.' if _english() else "Preencha a descrição e autorize o uso do relato para habilitar o envio."))

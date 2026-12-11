@@ -1,5 +1,5 @@
 
-from locale_ui import english as _english
+from locale_ui import english as _english, catalog_text
 from pathlib import Path
 import re
 import sys
@@ -64,14 +64,14 @@ WHITE = "FFFFFF"
 
 def safe_value(value, default="NÃO INFORMADO"):
     if not is_available(value):
-        return default
+        return catalog_text(default)
 
     return str(value).strip()
 
 
 def clean_multiline(value):
     if not is_available(value):
-        return ["NÃO INFORMADO"]
+        return [catalog_text("NÃO INFORMADO")]
 
     result = []
 
@@ -87,7 +87,7 @@ def clean_multiline(value):
             result.append(line)
 
     if not result:
-        return ["NÃO INFORMADO"]
+        return [catalog_text("NÃO INFORMADO")]
 
     return result
 
@@ -382,6 +382,7 @@ def configure_document(document):
     paragraph = footer.paragraphs[0]
 
     paragraph.text = (
+        "NEXORA CONSULTING  •  Confidential Commercial Proposal" if _english() else
         "NEXORA CONSULTING  •  "
         "Proposta Comercial Confidencial"
     )
@@ -705,7 +706,7 @@ def add_cover(
             ),
             (
                 ('Validity' if _english() else "Validade"),
-                ('30 days running' if _english() else "30 dias corridos")
+                ('30 calendar days' if _english() else "30 dias corridos")
             ),
         ]
     )
@@ -830,10 +831,7 @@ def add_solution_section(
 
     if service:
         paragraph = document.add_paragraph(
-            service.get(
-                "description",
-                "NÃO INFORMADO"
-            )
+            catalog_text(service.get("description", "NÃO INFORMADO"))
         )
 
         keep_together(paragraph)
@@ -861,7 +859,7 @@ def add_solution_section(
         if deliverables:
             add_subheading(
                 document,
-                ('Reference delivery' if _english() else "Entregáveis de referência")
+                ('Reference deliverables' if _english() else "Entregáveis de referência")
             )
 
             for deliverable in deliverables:
@@ -872,7 +870,7 @@ def add_solution_section(
                 )
 
                 paragraph.add_run(
-                    deliverable
+                    catalog_text(deliverable)
                 )
 
                 keep_together(paragraph)
@@ -889,12 +887,12 @@ def add_scope_section(
     add_section_title(
         document,
         "03",
-        ('Scope and deliveryables' if _english() else "Escopo e entregáveis")
+        ('Scope and deliverables' if _english() else "Escopo e entregáveis")
     )
 
     add_subheading(
         document,
-        ('Waken Scope' if _english() else "Escopo acordado")
+        ('Agreed scope' if _english() else "Escopo acordado")
     )
 
     add_bullets(
@@ -904,7 +902,7 @@ def add_scope_section(
 
     add_subheading(
         document,
-        ('Premises' if _english() else "Premissas")
+        ('Assumptions' if _english() else "Premissas")
     )
 
     add_bullets(
@@ -976,7 +974,7 @@ def add_timeline_section(
         run.bold = True
 
         paragraph.add_run(
-            (f"{duration['minimum_days']} a {duration['maximum_days']} days." if _english() else f"{duration['minimum_days']} a "
+            (f"{duration['minimum_days']} to {duration['maximum_days']} days." if _english() else f"{duration['minimum_days']} a "
             f"{duration['maximum_days']} dias.")
         )
 
@@ -1041,7 +1039,7 @@ def add_investment_section(
         WD_TABLE_ALIGNMENT.CENTER
     )
 
-    headers = (
+    headers = ("Installment", "Milestone", "Amount") if _english() else (
         "Parcela",
         "Evento",
         "Valor"
@@ -1096,7 +1094,7 @@ def add_investment_section(
         )
 
         cells[1].text = (
-            installment["event"].capitalize()
+            catalog_text(installment["event"]).capitalize()
         )
 
         cells[2].text = format_brl(
@@ -1126,7 +1124,7 @@ def add_investment_section(
     run.bold = True
 
     paragraph.add_run(
-        ('30 days running.' if _english() else "30 dias corridos.")
+        ('30 calendar days.' if _english() else "30 dias corridos.")
     )
 
 
@@ -1158,7 +1156,7 @@ def add_next_steps_section(
 
     add_label_value(
         document,
-        ('Decider' if _english() else "Decisor"),
+        ('Decision maker' if _english() else "Decisor"),
         opportunity.get("C1")
     )
 
@@ -1212,7 +1210,7 @@ def add_next_steps_section(
     )
 
     run = closing_2.add_run(
-        ('Date · AI · Growth · Automation' if _english() else "Data · AI · Growth · Automation")
+        ('Data · AI · Growth · Automation' if _english() else "Data · AI · Growth · Automation")
     )
 
     run.font.size = Pt(9)
