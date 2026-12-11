@@ -260,12 +260,19 @@ if saved:
                 st.session_state.pop("document", None)
                 st.error(('Could not generate proposal.' if _english() else "Não foi possível gerar a proposta."))
         generated = st.session_state.get("document")
-        if generated and generated[0] == briefing and st.session_state.get("document_language", "PT") != st.session_state["cc_language"]:
-            st.info("Approve again to generate the proposal in English." if _english() else "Aprove novamente para gerar a proposta em português.")
-        elif generated and generated[0] == briefing:
-            st.success(('Proposal generated after human approval.' if _english() else "Proposta gerada após aprovação humana."))
-            st.download_button(('Download DOCX Proposal' if _english() else "Baixar proposta DOCX"), generated[1], file_name=generated[2],
-                mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", use_container_width=True)
+        if generated and generated[0] == briefing:
+            # An approved briefing keeps its original file and approval on locale changes.
+            download = generated[1]
+            if st.session_state.get("document_language", "PT") != st.session_state["cc_language"]:
+                try:
+                    download = document_bytes(opportunity, commercial)
+                except Exception:
+                    st.error("Could not generate proposal." if _english() else "Não foi possível gerar a proposta.")
+                    download = None
+            if download is not None:
+                st.success(('Proposal generated after human approval.' if _english() else "Proposta gerada após aprovação humana."))
+                st.download_button(('Download DOCX Proposal' if _english() else "Baixar proposta DOCX"), download, file_name=generated[2],
+                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", use_container_width=True)
     else:
         st.info(('Proposal generation is unavailable. Resolve outstanding issues and run the analysis again.' if _english() else "Geração de proposta não autorizada. Resolva as pendências e analise novamente."))
 
