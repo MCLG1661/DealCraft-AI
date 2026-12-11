@@ -29,6 +29,7 @@ jobs:
                   approval[0].click().run()
                   assert not app.exception
                   assert not app.error
-                  assert app.get('download_button')
+                  assert app.session_state['document'][1][:2] == b'PK', 'DOCX bytes missing'
+                  assert any('Proposta gerada' in s.value for s in app.success), 'Generation confirmation missing'
               print(name, 'OK')
           PY
